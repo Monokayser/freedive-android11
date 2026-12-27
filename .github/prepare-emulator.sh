@@ -3,7 +3,7 @@ set -euo pipefail
 
 # A stuck Android first boot can block the launcher before any APK is installed.
 test "${GITHUB_ACTIONS:-}" = true
-test "$(adb -e shell getprop ro.boot.qemu)" = 1
+test "$(adb -e shell getprop ro.boot.qemu)" = 1 || test "$(adb -e shell getprop ro.kernel.qemu)" = 1
 # The dialog can take several seconds to appear after the runner sends its unlock key.
 for _ in {1..6}
 do
