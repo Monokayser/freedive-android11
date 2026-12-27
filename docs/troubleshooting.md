@@ -98,7 +98,7 @@ Android, browsers and other apps control their own capture restrictions. If one 
 | What you see | Why | What to do |
 | --- | --- | --- |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The release APK and your source build use different signing keys but the same package name. | Uninstall the existing app first, then install again. Uninstalling removes its settings. Turn on Accessibility again afterward. |
-| `INSTALL_FAILED_OLDER_SDK` | Control and Assist need Android 12 or later. | Use an Android 12+ phone or emulator. Typed runs on Android 8+. |
+| `INSTALL_FAILED_OLDER_SDK` | Control and Assist need Android 11 or later. The original project's 0.7.0 Beta 1 APKs need Android 12. | Use an Android 11+ phone or emulator. Typed runs on Android 8+. |
 | Android says the Accessibility setting is restricted | Android limits Accessibility for some sideloaded apps. | Check where the APK came from, then follow [Android’s guidance](https://support.google.com/android/answer/12623953). |
 
 Each build has its own package, so the builds can coexist.

@@ -1,6 +1,6 @@
 # Freedive with Pip
 
-Install [Freedive Control](ANDROID.md) on Android 12 or later. The first screen offers five steps. Choose a model, decide whether to enable phone control, review screen sharing and choose where to start. **Set up later** opens Freedive without connecting anything. Reopen the guide from Settings. There is no Freedive account. The model you choose may require its own account or key.
+Install [Freedive Control](ANDROID.md) on Android 11 or later. The first screen offers five steps. Choose a model, decide whether to enable phone control, review screen sharing and choose where to start. **Set up later** opens Freedive without connecting anything. Reopen the guide from Settings. There is no Freedive account. The model you choose may require its own account or key.
 
 ## See Pip in action
 

@@ -1,6 +1,6 @@
 # Using Pip over apps
 
-[Set up Freedive Control](ANDROID.md#try-a-command) on Android 12 or later. Drag Pip to move it. Tap to open the prompt, then type or use the microphone. Pip waits for the final transcript before acting.
+[Set up Freedive Control](ANDROID.md#try-a-command) on Android 11 or later. Drag Pip to move it. Tap to open the prompt, then type or use the microphone. Pip waits for the final transcript before acting.
 
 You can also send the same task from [Freedive chat](pip-workspace.md). Choose **Watch Pip** for the foreground or **Background** for an explicitly selected secondary display. **Chat** only sends conversation to the model.
 

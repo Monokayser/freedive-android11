@@ -8,9 +8,8 @@
   打字或说出目标，随时查看进度、改口或点按停止。
 </p>
 
-<h3 align="center"><a href="https://github.com/LarryWg/freedive/releases/download/v0.7.0-beta.1/Freedive-Control.apk">下载 Freedive Control 测试版，支持 Android 12 及以上</a></h3>
+<h3 align="center"><a href="https://github.com/Monokayser/freedive-android11/releases/latest">下载 APK，支持 Android 11 及以上</a></h3>
 <p align="center">
-  0.7.0 Beta 1 · 103 MB ·
   <a href="https://github.com/LarryWg/freedive/releases/tag/v0.7.0-beta.1">已知问题</a> ·
   <a href="https://larrywg.github.io/freedive/#demos">观看演示</a> ·
   <a href="https://github.com/LarryWg/freedive/releases/latest">稳定版</a> ·
@@ -20,6 +19,8 @@
 <p align="center">
   <img src="docs/media/freedive.webp" width="100%" alt="毛茸茸的 Pip 和珍珠白光标，旁边的 Pixel 9 上正在画一条鲸鱼。">
 </p>
+
+> 这是 [Larry Wang 的 Freedive](https://github.com/LarryWg/freedive) 的非官方版本，增加了对 Android 11 的支持。安装前请先卸载原版 Freedive Control。Android 11 上的语音使用手机自带的语音服务，可能会把语音发送给服务商。如果应用崩溃或被强制停止，Android 11 可能会关闭 Freedive Control 的无障碍权限，重新打开即可。问题请在[这里](https://github.com/Monokayser/freedive-android11/issues)反馈。
 
 ## 看看 Pip 能做什么
 

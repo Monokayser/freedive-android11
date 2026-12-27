@@ -4,9 +4,18 @@ In **Control**, Pip uses a model you choose to answer questions over apps, navig
 
 | Build | Android | What it adds |
 | --- | --- | --- |
-| Control | 12+ | Pip over apps, model connections, optional screen sharing and actions through Accessibility |
-| Assist | 12+ | The Android assistant gesture, speech, screen labels and a pointer |
+| Control | 11+ | Pip over apps, model connections, optional screen sharing and actions through Accessibility |
+| Assist | 11+ | The Android assistant gesture, speech, screen labels and a pointer |
 | Typed | 8+ | Text commands, shortcuts, conversions, timers and app previews |
+
+### Android 11
+
+Use the APK from [this repository's releases](https://github.com/Monokayser/freedive-android11/releases/latest). The original project's 0.7.0 Beta 1 APKs need Android 12. These features work differently or need a newer version:
+
+- On-device speech needs Android 12. On Android 11, Freedive asks before using the speech service that came with the phone, which can send audio to its provider. Decline to keep typing.
+- Opening the full app list by gesture needs Android 12. Drag needs 12L, tile setup from Settings needs 13 and screenshots need 14.
+
+If you choose Freedive as the assistant on Android 11, Android also makes it the default speech recognizer. Freedive passes other apps' requests to the recognizer that came with the phone. This needs microphone access for Freedive.
 
 ## Build or install
 
