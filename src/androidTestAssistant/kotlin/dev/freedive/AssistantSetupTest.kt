@@ -31,7 +31,7 @@ class AssistantSetupTest {
             instrumentation.waitForIdleSync()
             instrumentation.runOnMainSync {
                 val active = VoiceInteractionService.isActiveService(app, ComponentName(app, DiveService::class.java))
-                val engine = LocalVoice(app).isAvailable()
+                val engine = LocalVoice(app).isAvailable() || app.needsSpeechConsent()
                 val granted = permission == PackageManager.PERMISSION_GRANTED
                 fun state(id: Int, expected: Int) {
                     assertEquals(activity.getString(expected), activity.findViewById<TextView>(id).text.toString())

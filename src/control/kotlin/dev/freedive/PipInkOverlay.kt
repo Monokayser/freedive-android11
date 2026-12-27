@@ -115,7 +115,7 @@ internal class PipInkOverlay(
                         it.id != app.id && it.displayId == app.displayId && it.layer >= app.layer
                     }
                     clearInkPage(page, Region().also(app::getRegionInScreen),
-                        higher.map { Region().also(it::getRegionInScreen) })
+                        higher.map { Region().also(it::getRegionInScreen) } + listOfNotNull(service.movedHandle()?.let(::Region)))
                 }
         } catch (_: RuntimeException) {
             false

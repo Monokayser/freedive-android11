@@ -1,0 +1,6 @@
+<resources>
+    <string name="phone_speech_title">Use your phone’s speech service?</string>
+    <string name="phone_speech_detail">Android 11 has no on-device speech option for apps. Freedive can use the speech service that came with your phone, which may send your voice to its provider, such as Google. This applies whenever you use the microphone in Freedive. You can always type instead.</string>
+    <string name="phone_speech_allow">Allow</string>
+    <string name="phone_speech_setup">Open Freedive and tap the microphone to set up voice, or type here.</string>
+</resources>

@@ -126,9 +126,9 @@ open class MainActivity : Activity() {
             language?.text = getString(R.string.voice_choice, dialogs.languageName())
             language?.setOnClickListener {
                 clearPreview(R.string.preview_first)
-                dialogs.language(voice.isAvailable()) {
+                dialogs.language(voiceReady()) {
                     language.text = getString(R.string.voice_choice, dialogs.languageName())
-                    status.setText(if (voice.isAvailable()) R.string.language_changed else R.string.voice_absent)
+                    status.setText(if (voiceReady()) R.string.language_changed else R.string.voice_absent)
                 }
             }
             catalog.setOnClickListener { openTool(dialogs::catalog) }
@@ -521,6 +521,8 @@ open class MainActivity : Activity() {
         null
     }
 
+    private fun voiceReady() = voice.isAvailable() || needsSpeechConsent()
+
     private fun hasMicrophonePermission() =
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
@@ -528,7 +530,7 @@ open class MainActivity : Activity() {
         if (!assistant) return
         val microphone = hasMicrophonePermission()
         if (microphone) microphoneNeedsReview = false
-        home.showSetup(gestureAssigned(), voice.isAvailable(), microphone, microphoneNeedsReview)
+        home.showSetup(gestureAssigned(), voiceReady(), microphone, microphoneNeedsReview)
         val status = home.status.text
         if (permissionResult || status == getString(R.string.setup_voice_review) ||
             status == getString(R.string.microphone_denied)) {
@@ -573,6 +575,10 @@ open class MainActivity : Activity() {
     }
 
     private fun listen() {
+        if (voice.needsConsent(this)) {
+            askSpeechConsent(::listen)
+            return
+        }
         if (!voice.isAvailable()) return clearPreview(R.string.voice_absent)
         if (!hasMicrophonePermission()) {
             if (microphoneNeedsReview) return clearPreview(R.string.setup_voice_review)

@@ -101,10 +101,10 @@ class ControlService : AccessibilityService() {
     internal var area = Rect()
         private set
 
-    private fun safeArea() = manager.currentWindowMetrics.let { metrics ->
+    private fun safeArea() = manager.overlayMetrics.let { metrics ->
         val bars = metrics.windowInsets.getInsetsIgnoringVisibility(
             WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        metrics.bounds.apply { inset(bars) }
+        metrics.bounds.apply { shrink(bars) }
     }
 
     // Raw touch and node coordinates start at the physical left edge.
@@ -190,6 +190,13 @@ class ControlService : AccessibilityService() {
                 }
             }
         }
+    }
+
+    // Android 11 can report Pip's previous position after a move.
+    internal fun movedHandle(): Rect? {
+        if (Build.VERSION.SDK_INT >= 31 || background != null) return null
+        val place = handle?.takeIf { it.isAttachedToWindow }?.layoutParams as? LayoutParams ?: return null
+        return Rect(place.x, place.y, place.x + place.width, place.y + place.height)
     }
 
     internal fun leaveVisible(rectangles: List<Rect>) {
@@ -466,8 +473,9 @@ class ControlService : AccessibilityService() {
             return
         }
         val voice = LocalVoice(this)
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            android.widget.Toast.makeText(this, pipMicrophoneOffMessage(voice), android.widget.Toast.LENGTH_SHORT).show()
+        val consent = voice.needsConsent(this)
+        if (consent || checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            android.widget.Toast.makeText(this, pipMicrophoneOffMessage(voice, consent), android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         val previous = replacementContext()
@@ -607,7 +615,7 @@ class ControlService : AccessibilityService() {
 
     internal fun keyboardVisible(onFailure: Boolean = true): Boolean = try {
         // The IME window can still cover controls during its exit animation.
-        background == null && manager.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.ime()) || withWindows { windows ->
+        background == null && manager.overlayMetrics.windowInsets.isVisible(WindowInsets.Type.ime()) || withWindows { windows ->
             windows.any {
                 it.displayId == workDisplay && it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
             }

@@ -75,5 +75,9 @@
         </service>
         <service android:name="dev.freedive.DiveSessions" android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <!-- RecognitionService requires callers to hold RECORD_AUDIO. -->
+        <service android:name="dev.freedive.RecognitionRelay" android:exported="true"
+            android:enabled="@bool/recognition_relay"
+            tools:ignore="ExportedService" />
     </application>
 </manifest>

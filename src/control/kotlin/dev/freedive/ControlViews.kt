@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Insets
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -12,11 +13,14 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.text.style.TypefaceSpan
+import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.view.WindowManager
+import android.view.WindowMetrics
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -65,6 +69,19 @@ internal fun Activity.preparePipWindow() {
         @Suppress("DEPRECATION")
         window.setDecorFitsSystemWindows(false)
     }
+}
+
+// Rect.inset(Insets) needs Android 12.
+internal fun Rect.shrink(by: Insets) = set(left + by.left, top + by.top, right - by.right, bottom - by.bottom)
+
+// Android 11 reports the app's last window here, which can be smaller than the screen an overlay covers.
+internal val WindowManager.overlayMetrics: WindowMetrics
+    get() = if (Build.VERSION.SDK_INT < 31) maximumWindowMetrics else currentWindowMetrics
+
+// Callers only read display metrics from this context.
+internal fun Context.overlayContext(display: Display): Context {
+    if (Build.VERSION.SDK_INT < 31) return createDisplayContext(display)
+    return createWindowContext(display, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
 }
 
 internal fun Context.feedbackTimeout(duration: Int) = getSystemService(AccessibilityManager::class.java)

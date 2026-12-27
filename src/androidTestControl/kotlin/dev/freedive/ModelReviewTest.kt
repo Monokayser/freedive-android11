@@ -28,7 +28,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 internal fun UiDevice.withPreviewSetting(key: String, value: String, test: () -> Unit) {
-    assumeTrue(executeShellCommand("getprop ro.boot.qemu").trim() == "1")
+    assumeTrue(isEmulator())
     val previous = executeShellCommand("settings get $key").trim()
     try {
         executeShellCommand("settings put $key $value")

@@ -64,10 +64,13 @@ internal fun Instrumentation.afterPipSetup(launched: Activity): Activity {
 // One check right after an event cannot prove that something stays absent.
 internal fun holds(window: Long, condition: () -> Boolean) = !waitUntil(window) { !condition() }
 
+// Android 11 waits forever for an activity that finishes before it draws.
+internal val startAndFinish = if (android.os.Build.VERSION.SDK_INT < 31) "am start" else "am start -W"
+
 internal fun UiDevice.enableIndex(enabled: Boolean) {
     val inst = InstrumentationRegistry.getInstrumentation()
     val target = "${inst.context.packageName}/dev.freedive.GestureTargetActivity"
-    executeShellCommand("am start -W -f 0x10008000 -n $target --ez testSearch $enabled")
+    executeShellCommand("$startAndFinish -f 0x10008000 -n $target --ez testSearch $enabled")
     pressHome()
     waitForIdle()
     check(waitUntil(3_000) { (inst.targetContext.agentDirectory().entries().uniqueApp("Meadow Index") != null) == enabled })
@@ -171,6 +174,11 @@ internal fun UiDevice.benchmarkControl(enable: Boolean) {
     }) { "Control connection did not change" }
 }
 
+// Android 11 uses an older property name.
+internal fun UiDevice.isEmulator() = executeShellCommand(
+    "getprop " + if (android.os.Build.VERSION.SDK_INT < 31) "ro.kernel.qemu" else "ro.boot.qemu"
+).trim() == "1"
+
 // Instrumentation can detach the service. Never replace another accessibility service.
 internal fun UiDevice.awaitControl(): ControlService {
     // Android 12 shares cached nodes between UiAutomation and the service. Use the same view tree.
@@ -193,14 +201,16 @@ internal fun UiDevice.awaitControl(): ControlService {
     } finally {
         executeShellCommand("settings put $key $component")
     }
-    return checkNotNull(waitFor(8_000, ::current)) { "Control did not reconnect" }
+    return checkNotNull(waitFor(20_000, ::current)) {
+        "Control did not reconnect. ${executeShellCommand("dumpsys accessibility").substringBefore("Display[")}"
+    }
 }
 
 internal fun UiDevice.enablePanel(value: Boolean) {
     val inst = InstrumentationRegistry.getInstrumentation()
     val context = inst.targetContext
     val component = "${inst.context.packageName}/dev.freedive.GestureTargetActivity"
-    executeShellCommand("am start -W -f 0x10008000 -n $component --ez testPanel $value")
+    executeShellCommand("$startAndFinish -f 0x10008000 -n $component --ez testPanel $value")
     pressHome()
     waitForIdle()
     check(waitUntil(3_000) { (context.agentDirectory().entries().uniqueApp("Orchard Gallery") != null) == value })

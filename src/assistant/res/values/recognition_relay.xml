@@ -1,0 +1,4 @@
+<resources>
+    <!-- Only Android 11 uses the recognizer named by an assistant. -->
+    <bool name="recognition_relay">true</bool>
+</resources>

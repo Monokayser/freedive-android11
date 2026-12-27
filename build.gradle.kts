@@ -17,12 +17,12 @@ android {
         create("typed") { dimension = "interaction" }
         create("assistant") {
             dimension = "interaction"
-            minSdk = 31
+            minSdk = 30
             applicationIdSuffix = ".assistant"
         }
         create("control") {
             dimension = "interaction"
-            minSdk = 31
+            minSdk = 30
             applicationIdSuffix = ".control"
         }
     }

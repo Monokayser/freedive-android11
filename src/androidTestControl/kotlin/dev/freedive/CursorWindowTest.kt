@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PointF
 import android.graphics.Rect
+import android.graphics.Region
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager.LayoutParams
@@ -18,6 +20,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,8 +77,9 @@ class CursorWindowTest {
             }
             val before = checkNotNull(device.wait(Until.findObject(handle), 5000)).visibleBounds
             val left = before.centerX() >= service.area.centerX()
+            lateinit var button: PipButton
             inst.runOnMainSync {
-                val button = WindowInspector.getGlobalWindowViews().firstNotNullOf {
+                button = WindowInspector.getGlobalWindowViews().firstNotNullOf {
                     it.findViewById<PipButton>(R.id.control_handle)
                 }
                 val actions = button.createAccessibilityNodeInfo().actionList
@@ -88,12 +92,25 @@ class CursorWindowTest {
                 val direction = if (left) R.string.control_move_left else R.string.control_move_right
                 assertTrue(button.performAccessibilityAction(moves.getValue(service.getString(direction)).id, null))
             }
+            var moved: Rect? = null
+            // The input beside Pip can send the handle to a free corner, a few pixels higher or lower.
             assertTrue("Moving Pip must leave the handle on screen", device.wait({
-                val bounds = device.findObject(handle)?.visibleBounds
-                bounds != null && service.area.contains(bounds) && bounds.top == before.top &&
+                // Android 11 clips nodes to the window's old position, so ask the view instead.
+                val bounds = if (Build.VERSION.SDK_INT < 31) button.run {
+                    val origin = IntArray(2).also(::getLocationOnScreen)
+                    Rect(origin[0], origin[1], origin[0] + width, origin[1] + height)
+                }
+                else device.findObject(handle)?.visibleBounds
+                moved = bounds
+                bounds != null && service.area.contains(bounds) &&
+                    abs(bounds.top - before.top) <= service.size / 6 &&
+                    service.composerBounds?.let { Rect.intersects(it, bounds) } != true &&
                     (if (left) bounds.left < before.left else bounds.left > before.left)
             }, 3000))
             assertFalse(device.hasObject(By.res(inst.targetContext.packageName, "screen_panel")))
+            val source = checkNotNull(service.tree.sessionSource())
+            val free = checkNotNull(service.surface(source, Rect(0, 0, 1, 1)))
+            assertFalse("A gesture could land on Pip", free.op(checkNotNull(moved), Region.Op.INTERSECT))
         } finally {
             inst.runOnMainSync {
                 WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull {

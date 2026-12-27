@@ -498,7 +498,7 @@ internal class ControlPanel(
 
     // Move the prompt once, with a small gap above the keyboard.
     private fun fitAboveKeyboard() {
-        val metrics = manager.currentWindowMetrics
+        val metrics = manager.overlayMetrics
         val top = metrics.bounds.bottom - metrics.windowInsets.getInsets(WindowInsets.Type.ime()).bottom
         val space = (top - service.area.top - ui.dp(8)).coerceAtLeast(service.size)
         val limit = minOf(space, service.area.height())
@@ -575,9 +575,10 @@ internal class ControlPanel(
             return
         }
         previewedSearch = null
-        if (service.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        val consent = voice.needsConsent(service)
+        if (consent || service.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             service.endVoiceFollowUp()
-            return done(service.getString(pipMicrophoneOffMessage(voice)), false)
+            return done(service.getString(pipMicrophoneOffMessage(voice, consent)), false)
         }
         keyboard(false)
         service.clearCursor()
@@ -897,5 +898,5 @@ internal class ControlPanel(
     }
 }
 
-internal fun pipMicrophoneOffMessage(voice: LocalVoice) =
-    if (voice.isAvailable()) R.string.pip_mic_setup else R.string.voice_error_engine
+internal fun pipMicrophoneOffMessage(voice: LocalVoice, consent: Boolean = false) =
+    if (consent || voice.isAvailable()) R.string.pip_mic_setup else R.string.voice_error_engine

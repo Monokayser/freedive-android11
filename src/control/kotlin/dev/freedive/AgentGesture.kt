@@ -64,6 +64,7 @@ internal fun ControlService.surface(source: SelectionSource, strip: Rect, allowK
         if (background == null) {
             region.op(area, Region.Op.INTERSECT)
             region.op(strip, Region.Op.DIFFERENCE)
+            movedHandle()?.let { region.op(it, Region.Op.DIFFERENCE) }
         }
         for (other in windows) {
             if (other.id != app.id && other.displayId == app.displayId && other.layer >= app.layer) {

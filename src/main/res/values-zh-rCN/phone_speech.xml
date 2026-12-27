@@ -1,0 +1,6 @@
+<resources>
+    <string name="phone_speech_title">使用手机自带的语音服务？</string>
+    <string name="phone_speech_detail">Android 11 没有向应用提供本机语音识别。Freedive 可以使用手机自带的语音服务，但它可能会把你的语音发送给服务商（例如 Google）。在 Freedive 中使用麦克风时均适用。你也可以随时打字输入。</string>
+    <string name="phone_speech_allow">允许</string>
+    <string name="phone_speech_setup">请打开 Freedive 并点按麦克风来设置语音，或在此输入。</string>
+</resources>

@@ -113,6 +113,7 @@ internal class AgentStrip(
     }
     var onBoundsChange: ((Rect) -> Unit)? = null
     private var thinking = false
+    private var voiceCaption = false
     private var currentHeading = ""
     private var targets = emptyList<Rect>()
 
@@ -121,7 +122,9 @@ internal class AgentStrip(
             service.getString(R.string.pip_voice_working, service.getString(it), currentHeading)
         } ?: currentHeading
         if (subtitle.text != caption) subtitle.text = caption
-        val compact = thinking && service.voiceStatus == null && !LiveCallService.active
+        // When the microphone closes keep the heading in place until this turn ends.
+        if (service.voiceStatus != null) voiceCaption = true
+        val compact = thinking && !voiceCaption && !LiveCallService.active
         words.visibility = if (compact) View.GONE else View.VISIBLE
         val width = if (sharing) minOf(bar.width(), ui.dp(if (ui.compact) 344 else 292))
         else if (compact) {

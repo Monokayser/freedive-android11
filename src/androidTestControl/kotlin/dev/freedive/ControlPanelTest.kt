@@ -97,7 +97,11 @@ class ControlPanelTest {
                         assertNull("Run launched a clipped query", launches.poll(1_200, TimeUnit.MILLISECONDS))
                         inst.runOnMainSync {
                             val panel = WindowInspector.getGlobalWindowViews().single { it.id == R.id.screen_panel }
-                            assertTrue("Review clipped the query", panel.findViewById<TextView>(R.id.screen_progress).fullyReadable())
+                            val query = panel.findViewById<TextView>(R.id.screen_progress)
+                            val page = query.parent.parent as ScrollView
+                            assertTrue("Review clipped the query. Text ${query.height} at scroll ${page.scrollY} " +
+                                "in ${page.height} of ${panel.height}, layout ${page.layoutParams.height}, area ${service.area}",
+                                query.fullyReadable())
                             assertTrue("Approval off screen", panel.findViewById<TextView>(R.id.screen_approve).fullyReadable())
                         }
                     } finally {

@@ -298,6 +298,13 @@ class ControlActivity : Activity() {
         hideKeyboard()
         listenWhenFocused = false
         cancel(null)
+        if (voice.needsConsent(this)) {
+            askSpeechConsent {
+                listenWhenFocused = true
+                if (hasWindowFocus()) listen()
+            }
+            return
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MICROPHONE)
         } else if (mode == ChatMode.TEXT || ChatTasks.active && mode == ChatMode.BACKGROUND) {

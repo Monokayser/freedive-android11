@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -173,8 +174,11 @@ class LiveCallService : Service() {
         val notification = Notification.Builder(this, CHANNEL)
             .setContentTitle(title).setContentText(getString(if (selected.google) R.string.gemini_active else R.string.call_active))
             .setSmallIcon(R.drawable.quick_tile).setOngoing(true)
-            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(Notification.Action.Builder(null, getString(R.string.stop), cancel).build())
+            .apply {
+                // Android 11 always shows the notification immediately.
+                if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+            }
             .build()
         startForeground(NOTIFICATION, notification,
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)

@@ -154,6 +154,9 @@ class PipHomeTest {
             art = portrait.descendants().filterIsInstance<ImageView>().first()
             answer.text = "Another line of the answer\n".repeat(80)
         }
+        // Outside touch mode, Android scrolls to the first focused control.
+        instrumentation.runOnMainSync { page.scrollTo(0, 0) }
+        instrumentation.waitForIdleSync()
         fun matches(visible: Boolean): Boolean {
             var matched = false
             instrumentation.runOnMainSync {
@@ -164,7 +167,15 @@ class PipHomeTest {
             }
             return matched
         }
-        assertTrue("Initial portrait motion did not follow system settings", waitUntil(2500) { matches(true) })
+        if (!waitUntil(2500) { matches(true) }) {
+            var state = ""
+            instrumentation.runOnMainSync {
+                state = "motion=$motion now=${ValueAnimator.areAnimatorsEnabled()} " +
+                    "visible=${portrait.getGlobalVisibleRect(Rect())} size=${portrait.width}x${portrait.height} " +
+                    "scroll=${page.scrollY} scale=${art.scaleY} art=${art.drawable}"
+            }
+            throw AssertionError("Initial portrait motion did not follow system settings: $state")
+        }
         if (!motion) assertTrue(holds(300) { matches(true) })
         instrumentation.runOnMainSync { page.scrollTo(0, page.getChildAt(0).height) }
         instrumentation.waitForIdleSync()

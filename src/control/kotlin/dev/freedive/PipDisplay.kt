@@ -29,7 +29,7 @@ internal class PipDisplay(
     private val windows = service.getSystemService(WindowManager::class.java)
     private val secondary by lazy {
         monitor?.id?.let(displays::getDisplay)?.let { display ->
-            service.createWindowContext(display, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
+            service.overlayContext(display)
                 .getSystemService(WindowManager::class.java)
         }
     }
@@ -150,7 +150,7 @@ internal class PipDisplay(
             // Only ignore passive system windows entirely inside Android's own bar insets.
             val metrics = secondary?.maximumWindowMetrics ?: return null
             val inner = Rect(metrics.bounds).apply {
-                inset(metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()))
+                shrink(metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()))
             }
             if (!clip.intersect(inner)) return null
             for (other in covering) {
@@ -193,7 +193,7 @@ internal class PipDisplay(
         val params = service.layout().apply {
             gravity = Gravity.END or Gravity.BOTTOM
             x = ui.dp(14)
-            y = windows.currentWindowMetrics.bounds.bottom - service.area.bottom + ui.dp(18)
+            y = windows.overlayMetrics.bounds.bottom - service.area.bottom + ui.dp(18)
         }
         try {
             windows.addView(controls, params)

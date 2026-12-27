@@ -179,7 +179,8 @@ class PipRenderTest {
     }
 }
 
-internal fun isTestEmulator() = Build.FINGERPRINT.contains("emu") || Build.MODEL.startsWith("sdk", true)
+internal fun isTestEmulator() = Build.FINGERPRINT.contains("emu") || Build.MODEL.startsWith("sdk", true) ||
+    Build.HARDWARE == "ranchu"
 internal fun checkEmulator() = check(isTestEmulator())
 
 private fun View.render() = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { draw(Canvas(it)) }

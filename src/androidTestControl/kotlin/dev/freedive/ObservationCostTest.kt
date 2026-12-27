@@ -51,7 +51,7 @@ class ObservationCostTest {
         fun allocated() = checkNotNull(Debug.getRuntimeStat("art.gc.bytes-allocated")).toLong()
         try {
             val device = UiDevice.getInstance(inst)
-            check(device.executeShellCommand("getprop ro.boot.qemu").trim() == "1")
+            check(device.isEmulator())
             val service = device.awaitControl()
             inst.runOnMainSync { service.hide() }
             val fixture = "${inst.context.packageName}/dev.freedive.GestureTargetActivity"

@@ -81,7 +81,7 @@ class ControlVoiceTest {
         config.uiAutomationFlags = previous or UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
         config.waitForIdleTimeout = 140
         device = UiDevice.getInstance(instrumentation)
-        check(device.executeShellCommand("getprop ro.boot.qemu").trim() == "1")
+        check(device.isEmulator())
         check(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
         // On Android 12, UI Automator and the service share a node cache in this process.
         device.setCompressedLayoutHierarchy(true)

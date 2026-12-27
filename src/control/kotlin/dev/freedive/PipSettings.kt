@@ -99,8 +99,10 @@ class PipSettings : PipSettingsPage() {
             mic = option(R.string.pip_microphone, R.string.pip_mic_hint, R.drawable.pip_mic,
                 R.drawable.model_external, R.id.pip_mic).apply {
                 setOnClickListener {
-                    if (hasMic() || micBlocked) microphoneSettings()
-                    else requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MIC)
+                    if (needsSpeechConsent()) askSpeechConsent {
+                        refresh()
+                        if (!hasMic()) openMicrophone()
+                    } else openMicrophone()
                 }
             }
             agent = preference(R.id.agent_screen_access) { agentScreenAccess = it }
@@ -204,6 +206,11 @@ class PipSettings : PipSettingsPage() {
         }
     }
 
+    private fun openMicrophone() {
+        if (hasMic() || micBlocked) microphoneSettings()
+        else requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MIC)
+    }
+
     private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, results: IntArray) {
@@ -237,6 +244,7 @@ class PipSettings : PipSettingsPage() {
             if (ControlService.connected == null) R.string.control_not_enabled else R.string.control_enabled
         ))
         mic.text = itemText(R.string.pip_microphone, getString(when {
+            needsSpeechConsent() -> R.string.pip_mic_hint
             hasMic() -> R.string.pip_mic_on
             micBlocked -> R.string.pip_mic_off
             else -> R.string.pip_mic_hint

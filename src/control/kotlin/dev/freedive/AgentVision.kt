@@ -66,7 +66,9 @@ internal fun ScreenFrame.sameTargetPixels(other: ScreenFrame, target: ControlTar
 
     fun decode(data: String): BitmapRegionDecoder {
         val bytes = Base64.decode(data.substring(JPEG_HEADER.length), Base64.NO_WRAP)
-        return BitmapRegionDecoder.newInstance(bytes, 0, bytes.size)
+        @Suppress("DEPRECATION")
+        return if (Build.VERSION.SDK_INT >= 31) BitmapRegionDecoder.newInstance(bytes, 0, bytes.size)
+        else checkNotNull(BitmapRegionDecoder.newInstance(bytes, 0, bytes.size, false))
     }
     fun compare(before: BitmapRegionDecoder, after: BitmapRegionDecoder): Boolean {
         if (before.width != after.width || before.height != after.height) return false

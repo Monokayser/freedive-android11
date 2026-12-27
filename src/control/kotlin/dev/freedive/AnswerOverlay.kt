@@ -294,11 +294,11 @@ internal class AnswerOverlay(
         }
 
         private fun safeArea(minWidth: Int, minHeight: Int): InkBox? {
-            val metrics = manager.currentWindowMetrics
+            val metrics = manager.overlayMetrics
             val area = metrics.bounds
             val insets = metrics.windowInsets
             val imeBottom = area.bottom - insets.getInsets(WindowInsets.Type.ime()).bottom
-            area.inset(insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or
+            area.shrink(insets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or
                 WindowInsets.Type.systemGestures() or WindowInsets.Type.displayCutout()))
             area.bottom = minOf(area.bottom, imeBottom)
             val inset = if (transcript) ui.dp(115) else service.size + ui.dp(14)

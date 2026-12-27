@@ -97,7 +97,7 @@ abstract class SessionFixture(private val classic: Boolean) {
     internal fun withSearchFixture(block: () -> Unit) {
         fun enable(enabled: Boolean) {
             val target = "${inst.context.packageName}/dev.freedive.GestureTargetActivity"
-            device.executeShellCommand("am start -W -f 0x10008000 -n $target --ez testSearch $enabled")
+            device.executeShellCommand("$startAndFinish -f 0x10008000 -n $target --ez testSearch $enabled")
             device.pressHome()
             device.waitForIdle()
         }

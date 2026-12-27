@@ -1,5 +1,5 @@
-<!-- Android 12+ requires a non-null recognitionService string but ignores its value. -->
+<!-- Android 11 makes this service the default speech recognizer. See RecognitionRelay. -->
 <voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:sessionService="dev.freedive.DiveSessions"
-    android:recognitionService="dev.freedive.UnusedOnAndroid12"
+    android:recognitionService="dev.freedive.RecognitionRelay"
     android:supportsAssist="true" />

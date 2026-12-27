@@ -66,7 +66,7 @@ private class PromptGesture(ctx: Context) : VoiceInteractionSession(ctx) {
 // A one-use, same-process handoff. The intent contains no labels.
 private class AttachGuide(var attach: ((GuideActivity) -> Unit)?) : Binder()
 
-// Android 12 has no visible-activity callbacks. Host the panel in a window that pauses on switch.
+// Android 11 and 12 have no visible-activity callbacks. Host the panel in a window that pauses on switch.
 class GuideActivity : Activity() {
     internal var dismiss: (() -> Unit)? = null
 
@@ -258,7 +258,7 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         if (checkingHost != null && showFlags == 0) return
         clear()
         if (!usable) return hide()
-        // Android 12 may leave the assistant window open when the screen sleeps.
+        // Android 11 and 12 may leave the assistant window open when the screen sleeps.
         context.registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
         deadline = SystemClock.elapsedRealtime() + Session.LIFETIME_MS
         active = true
@@ -297,7 +297,7 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         // A disabled screen can supply a placeholder activity ID.
         if (!active || screenContextOff) return
         if (!current) return closeGuide()
-        if (Build.VERSION.SDK_INT == 31 && stopWatching != null) {
+        if (Build.VERSION.SDK_INT < 32 && stopWatching != null) {
             return checkingHost?.invoke(state) ?: closeGuide()
         }
         if (visibleSource != null && visibleSource != state.activityId) return closeGuide()
@@ -316,7 +316,7 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         // Android can deliver the snapshot before the initial visibility callback.
         if (Build.VERSION.SDK_INT >= 32 && visibleSource == null && labels.isNotEmpty()) {
             awaitingVisibility = labels
-        } else if (Build.VERSION.SDK_INT == 31 && labels.isNotEmpty()) {
+        } else if (Build.VERSION.SDK_INT < 32 && labels.isNotEmpty()) {
             hostGuide(labels)
         } else showTargets(labels)
     }
@@ -481,6 +481,7 @@ private class ScreenGuide(ctx: Context) : VoiceInteractionSession(ctx) {
         if (!current) return closeGuide()
         resetAction()
         voice.language = VoicePreference.language
+        if (voice.needsConsent(context)) return voiceFailed(ui.getString(R.string.phone_speech_setup))
         if (!voice.isAvailable()) return voiceFailed(ui.getString(R.string.voice_absent))
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             return voiceFailed(ui.getString(R.string.voice_disabled))
